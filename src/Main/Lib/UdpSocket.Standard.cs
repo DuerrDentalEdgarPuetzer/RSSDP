@@ -58,6 +58,8 @@ namespace Rssdp
 				{
 					if (this.IsDisposed)
 					{
+						// Disposing the socket aborts the pending receive, faulting the task with SocketError.OperationAborted. Mark the exception as observed, otherwise it surfaces as an unobserved task exception when the task is finalized.
+						_ = task.Exception;
 						tcs.TrySetCanceled(); // Dont' leave clients waiting on tcs.Task hanging if task not completed yet.
 						return;
 					}
